@@ -2,6 +2,15 @@
 -- ATLASES
 -- =========================================================================
 
+if not (SMODS.Atlases and SMODS.Atlases[(SMODS.current_mod and SMODS.current_mod.prefix or "wg") .. "_modicon"]) then
+    SMODS.Atlas {
+        key = "modicon",
+        path = "modicon.png",
+        px = 34,
+        py = 34
+    }
+end
+
 SMODS.Atlas {
     key = "jokers",
     path = "card_in_sleeve.png",

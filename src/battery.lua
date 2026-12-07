@@ -42,23 +42,34 @@ function WG.has_sleeve_combo()
 end
 
 --- Calculate maximum battery capacity: 2X the sum of all Blinds in the current Ante
+--- When Boss Blind is beaten, capacity scales to the upcoming Ante (Ante + 1)
 --- When Deck + Sleeve are combined, capacity is infinite (returns nil)
-function WG.get_battery_capacity()
+function WG.get_battery_capacity(target_ante)
     if WG.has_sleeve_combo() then
         return nil
     end
 
     local tb = (type(to_big) == 'function' and to_big) or function(x) return x end
     if not G.GAME or not G.GAME.round_resets then return tb(2000) end
-    local ante = G.GAME.round_resets.ante or 1
+
+    local ante = target_ante
+    if not ante then
+        local current_ante = G.GAME.round_resets.ante or 1
+        if G.GAME.battery_boss_cleared_ante and G.GAME.battery_boss_cleared_ante == current_ante then
+            ante = current_ante + 1
+        else
+            ante = current_ante
+        end
+    end
     if ante < 1 then ante = 1 end
+
     local scaling = (G.GAME.starting_params and G.GAME.starting_params.ante_scaling) or 1
     local base = tb((type(get_blind_amount) == 'function' and get_blind_amount(ante)) or 300)
 
     local small_mult = (G.P_BLINDS and G.P_BLINDS.bl_small and G.P_BLINDS.bl_small.mult) or 1.0
     local big_mult = (G.P_BLINDS and G.P_BLINDS.bl_big and G.P_BLINDS.bl_big.mult) or 1.5
     local boss_mult = 2.0
-    if G.GAME.round_resets.blind_choices and G.GAME.round_resets.blind_choices.Boss and G.P_BLINDS and G.P_BLINDS[G.GAME.round_resets.blind_choices.Boss] then
+    if ante == G.GAME.round_resets.ante and G.GAME.round_resets.blind_choices and G.GAME.round_resets.blind_choices.Boss and G.P_BLINDS and G.P_BLINDS[G.GAME.round_resets.blind_choices.Boss] then
         boss_mult = G.P_BLINDS[G.GAME.round_resets.blind_choices.Boss].mult or 2.0
     end
 
@@ -189,10 +200,23 @@ function end_round()
         end
 
         -- 2. Check if the player beat the blind and has surplus score to store
-        if to_big(G.GAME.chips) >= to_big(G.GAME.blind.chips) and WG.last_accumulated_round ~= round_id then
-            local surplus = to_big(G.GAME.chips) - to_big(G.GAME.blind.chips)
-            if to_big(surplus) > to_big(0) then
-                WG.last_accumulated_round = round_id
+        if to_big(G.GAME.chips) >= to_big(G.GAME.blind.chips) then
+            local is_boss = false
+            if G.GAME.blind then
+                if G.GAME.blind.boss or (G.GAME.blind.get_type and G.GAME.blind:get_type() == 'Boss') then
+                    is_boss = true
+                elseif G.GAME.round_resets and G.GAME.round_resets.blind_choices and G.GAME.round_resets.blind_choices.Boss and G.GAME.blind.key == G.GAME.round_resets.blind_choices.Boss then
+                    is_boss = true
+                end
+            end
+            if is_boss and G.GAME.round_resets and G.GAME.round_resets.ante then
+                G.GAME.battery_boss_cleared_ante = G.GAME.round_resets.ante
+            end
+
+            if WG.last_accumulated_round ~= round_id then
+                local surplus = to_big(G.GAME.chips) - to_big(G.GAME.blind.chips)
+                if to_big(surplus) > to_big(0) then
+                    WG.last_accumulated_round = round_id
 
                 -- Sleeve combo bonus: charges 2x faster (doubles stored surplus)
                 local combo_bonus = false
@@ -263,6 +287,7 @@ function end_round()
                 end
             end
         end
+    end
     end
 
     orig_end_round()

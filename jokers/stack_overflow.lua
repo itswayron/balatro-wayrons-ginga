@@ -1,5 +1,5 @@
 --- JOKER: Stack Overflow (Legendary)
---- All retrigger effects have a 3/4 chance to retrigger again (including retriggers from this Joker).
+--- All retrigger effects have a 2/3 chance to retrigger again (including retriggers from this Joker).
 
 SMODS.Joker {
     key = "stack_overflow",
@@ -7,13 +7,13 @@ SMODS.Joker {
     cost = 20,
     atlas = "stack_overflow",
     pos = { x = 0, y = 0 },
-    soul_pos = nil,
+    soul_pos = { x = 1, y = 0 },
     unlocked = true,
     discovered = true,
     blueprint_compat = false,
     eternal_compat = true,
     perishable_compat = true,
-    config = { extra = { num = 3, denom = 4 } },
+    config = { extra = { num = 2, denom = 3 } },
     loc_vars = function(self, info_queue, card)
         if info_queue and G.P_CENTERS and G.P_CENTERS.j_oops then
             local already_in_queue = false
@@ -28,7 +28,7 @@ SMODS.Joker {
             end
         end
         local extra = (card and card.ability and card.ability.extra) or self.config.extra
-        return { vars = { extra.num or 3, extra.denom or 4 } }
+        return { vars = { extra.num or 2, extra.denom or 3 } }
     end,
     loc_txt = {
         name = "Stack Overflow",
@@ -67,9 +67,9 @@ function SMODS.insert_repetitions(ret, eval, effect_card, _type)
                 queue = queue - 1
                 for _, so_card in ipairs(triggers) do
                     if total_chain >= max_chain then break end
-                    -- Strictly fixed 75% independent roll (unaffected by Oops! All 6s as requested)
+                    -- Strictly fixed 2 in 3 (66.7%) independent roll (unaffected by Oops! All 6s as requested)
                     local roll = (type(pseudorandom) == 'function' and pseudorandom('stack_overflow')) or math.random()
-                    if roll < 0.75 then
+                    if roll < (2 / 3) then
                         total_chain = total_chain + 1
                         queue = queue + 1
 

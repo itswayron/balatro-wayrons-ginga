@@ -13,7 +13,7 @@ A Balatro mod that introduces innovative Jokers, a custom Deck with an energy re
 | **Occultist**<br>*(Ocultista)* | Uncommon | $6 | When Blind is selected, **1 in 3** chance to create a **Spectral** card *(Must have room)*. |
 | **Vibe Coder** | Uncommon | $5 | When Blind is selected, **1 in 2** chance to copy the ability of a **random Joker** for the entire Blind. |
 | **Leftmost Zero**<br>*(0 à Esquerda)* | Uncommon | $5 | The **leftmost** Joker becomes **Negative**. *(Ignores Negative Jokers)*. |
-| **Stack Overflow** | Legendary | $20 | All **retrigger** effects have a **3 in 4 (75%)** chance to **retrigger again** *(Includes retriggers from this Joker. Unaffected by dice)*. |
+| **Stack Overflow** | Legendary | $20 | All **retrigger** effects have a **2 in 3 (66.7%)** chance to **retrigger again** *(Includes retriggers from this Joker. Unaffected by dice)*. |
 
 ---
 
